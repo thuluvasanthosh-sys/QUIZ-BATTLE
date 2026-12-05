@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Quiz Battle
 
 An interactive quiz game where a player battles the Quiz System. Plain HTML, CSS and JavaScript, with no build step and no dependencies.
@@ -37,3 +38,7 @@ git branch -M main
 git remote add origin https://github.com/<your-username>/<repo-name>.git
 git push -u origin main
 ```
+=======
+# QUIZ-BATTLE
+The main purpose of this project is to make learning more interesting through a fun, competitive and interactive gaming experience.
+>>>>>>> 05eedb59c375d7379f09e3b315e65e417fea2265
