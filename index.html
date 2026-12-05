@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz Battle</title>
+<style>
+:root{--bg:#f2f0fa;--bg2:#e4e0f7;--card:#ffffff;--ink:#1a1840;--mute:#6a678f;--line:#dcd8f0;--a:#4b3df0;--b:#ff5a3c;--gold:#f5b50a;--ok:#13a06b;--bad:#d93a3a;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0b24;--bg2:#1b1650;--card:#171438;--ink:#f1efff;--mute:#a29fcf;--line:#2e2a63;--a:#8b7dff;--b:#ff7a5c;--gold:#ffc83d;--ok:#3ddba0;--bad:#ff6b6b;--on:#0d0b24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0b24;--bg2:#1b1650;--card:#171438;--ink:#f1efff;--mute:#a29fcf;--line:#2e2a63;--a:#8b7dff;--b:#ff7a5c;--gold:#ffc83d;--ok:#3ddba0;--bad:#ff6b6b;--on:#0d0b24;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif;background:radial-gradient(900px 500px at 10% -10%,var(--bg2),transparent 60%),radial-gradient(700px 400px at 100% 0,color-mix(in srgb,var(--b) 18%,transparent),transparent 60%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--card)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border-bottom:2px solid var(--line)}
+.nb{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:8px 14px;flex-wrap:wrap}
+.logo{font:800 1.35rem/1 Impact,"Arial Black",sans-serif;letter-spacing:.5px;margin-right:auto;cursor:pointer;background:none;border:0;color:var(--ink);padding:6px}
+.logo i{font-style:normal;color:var(--b)}
+.nb a{color:var(--mute);text-decoration:none;font-weight:700;padding:8px 12px;border-radius:999px}
+.nb a:hover{color:var(--ink)}.nb a.on{background:var(--a);color:var(--on)}
+.ic{width:38px;height:38px;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-size:1rem}
+.wrap{max-width:900px;margin:0 auto;padding:18px 14px 40px}
+h2{font-size:1.2rem;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:linear-gradient(135deg,var(--a),var(--b));border:0;color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--a) 40%,transparent)}
+.danger{border-color:var(--bad);color:var(--bad)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.hero{text-align:center;padding:34px 14px 26px}
+.hero h1{font:800 clamp(2.6rem,11vw,5rem)/.95 Impact,"Arial Black",sans-serif;margin:0 0 10px}
+.hero h1 span{color:var(--a)}.hero h1 i{font-style:normal;color:var(--b)}
+.vs{display:flex;justify-content:center;align-items:center;gap:14px;margin:16px 0 22px;font-size:2.6rem}
+.vs b{font:800 1.1rem Impact,sans-serif;background:var(--ink);color:var(--bg);border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{text-align:center;padding:14px}.stat b{display:block;font:800 2rem/1 Impact,sans-serif;color:var(--a)}
+label{font-weight:700;font-size:.9rem}
+input,select,textarea{width:100%;padding:11px;border:2px solid var(--line);border-radius:12px;background:var(--bg);margin:4px 0 12px}
+.av{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.av button{font-size:1.6rem;padding:6px 10px;border-radius:50%}
+.av button.sel,.cats button.sel{border-color:var(--a);background:color-mix(in srgb,var(--a) 18%,var(--card))}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.cats button{text-align:left;padding:14px}.cats .e{font-size:1.8rem;display:block}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.sc{flex:1;border-radius:14px;padding:8px 12px;background:var(--card);border:2px solid var(--a)}
+.sc.s{border-color:var(--b);text-align:right}.sc b{display:block;font:800 1.7rem/1.1 Impact,sans-serif}
+.track{height:14px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 16px}
+.fill{height:100%;background:linear-gradient(90deg,var(--ok),var(--gold));transition:width .1s linear}.fill.low{background:var(--bad)}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.r{background:var(--ok)}.dots i.w{background:var(--bad)}.dots i.c{outline:2px solid var(--a);outline-offset:2px}
+.q{font-size:1.3rem;font-weight:800;margin:0 0 14px}
+.opt{display:block;width:100%;text-align:left;margin-bottom:10px;padding:13px 16px}
+.opt:not(:disabled):hover{border-color:var(--a)}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:var(--on)}.opt.bad{background:var(--bad);border-color:var(--bad);color:var(--on)}
+.opt.gone{visibility:hidden}
+.say{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;color:var(--mute)}
+.say .bot{font-size:1.6rem}.say strong{color:var(--b)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 6px;text-align:left;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+.big{font:800 3.6rem/1 Impact,sans-serif;color:var(--a)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.qi{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.qi small{color:var(--mute)}
+.pod{display:flex;gap:10px;align-items:flex-end;justify-content:center}
+.pod div{flex:1;max-width:180px;text-align:center;border-radius:14px 14px 0 0;padding:10px 6px;background:color-mix(in srgb,var(--gold) 22%,var(--card));border:2px solid var(--line)}
+.pod .p1{padding-top:26px;border-color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;z-index:40;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="nb" id="nav"></div></header>
+<div class="wrap"><div id="app"></div></div>
+<script>
+const KEY='quizBattle.v2',PIN='admin123',SHOW_ADMIN_LINK=true;
+const ICON={Science:'🔬',Geography:'🌍',Technology:'💻',History:'🏛️',Sports:'⚽',Movies:'🎬'};
+const AV=['🦊','🐼','🦁','🐯','🐸','🦄','🤖','👾'];
+const seed=[
+['Science','Which planet is known as the Red Planet?',['Venus','Mars','Jupiter','Mercury'],1],
+['Science','What gas do plants absorb from the air?',['Oxygen','Nitrogen','Carbon dioxide','Helium'],2],
+['Science','What is the chemical symbol for gold?',['Au','Ag','Gd','Go'],0],
+['Science','How many bones are in an adult human body?',['196','206','216','256'],1],
+['Science','What is the hardest natural substance?',['Quartz','Steel','Diamond','Granite'],2],
+['Geography','What is the capital of Japan?',['Kyoto','Osaka','Tokyo','Nagoya'],2],
+['Geography','Which river flows through Cairo?',['Nile','Amazon','Ganges','Danube'],0],
+['Geography','Which is the largest ocean?',['Atlantic','Indian','Arctic','Pacific'],3],
+['Geography','Mount Everest lies in which mountain range?',['Andes','Alps','Himalayas','Rockies'],2],
+['Geography','Which Indian state has the city of Rajkot?',['Gujarat','Kerala','Punjab','Assam'],0],
+['Technology','What does CPU stand for?',['Central Processing Unit','Computer Power Unit','Core Program Utility','Central Print Unit'],0],
+['Technology','Which language runs natively in web browsers?',['Python','Java','JavaScript','C#'],2],
+['Technology','What does HTML stand for?',['HyperText Markup Language','High Tech Modern Language','Hyper Transfer Markup Logic','Home Tool Markup Language'],0],
+['Technology','Which company originally created Android?',['Apple','Android Inc.','Microsoft','Nokia'],1],
+['Technology','What unit measures computer storage?',['Hertz','Byte','Volt','Pixel'],1],
+['History','Who was the first Prime Minister of India?',['Gandhi','Nehru','Patel','Bose'],1],
+['History','In which year did World War II end?',['1939','1942','1945','1950'],2],
+['History','Which civilization built the pyramids of Giza?',['Roman','Greek','Egyptian','Mayan'],2],
+['History','Who painted the Mona Lisa?',['Van Gogh','Da Vinci','Picasso','Monet'],1],
+['History','India gained independence in which year?',['1945','1947','1950','1952'],1]
+].map((q,i)=>({id:'s'+i,cat:q[0],q:q[1],o:q[2],a:q[3]}));
+let mem=null;
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return mem||{questions:seed,scores:[],timer:15,me:{name:'',av:AV[0]},sound:true,theme:'auto',plays:0}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}mem=db}
+let db=load();
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+const cats=()=>[...new Set(db.questions.map(q=>q.cat))];
+const ci=c=>ICON[c]||'❓';
+let admin=false,sel=null,G=null,log=[],tmr=null,lbCat='All';
+function say(m){log.unshift({t:new Date().toLocaleTimeString(),m});log=log.slice(0,50)}
+say('System online. '+db.questions.length+' questions loaded.');
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+let ac;function beep(f,d){if(!db.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function applyTheme(){const r=document.documentElement;if(db.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',db.theme)}
+const route=()=>{const h=location.hash.slice(1);return['home','play','board','system','control-room'].includes(h)?h:'home'};
+function go(h){if(location.hash==='#'+h)render();else location.hash=h}
+function nav(r){const L=[['home','Home'],['play','Play'],['board','Leaderboard'],['system','System log']];if(SHOW_ADMIN_LINK)L.push(['control-room',(admin?'🔓':'🔒')+' Admin']);
+$('nav').innerHTML=`<button class="logo" id="lg" aria-label="Quiz Battle home">QUIZ <i>BATTLE</i></button>`+L.map(x=>`<a href="#${x[0]}" class="${r===x[0]?'on':''}">${x[1]}</a>`).join('')+
+`<button class="ic" id="snd" aria-label="Toggle sound">${db.sound?'🔊':'🔇'}</button><button class="ic" id="th" aria-label="Toggle theme">🌓</button>`;
+$('lg').onclick=()=>go('home');
+$('snd').onclick=()=>{db.sound=!db.sound;save();nav(r)};
+$('th').onclick=()=>{const dk=document.documentElement.getAttribute('data-theme')==='dark'||(db.theme==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);db.theme=dk?'light':'dark';save();applyTheme()}}
+function render(){const r=route();if(G&&G.live&&r!=='play'){clearInterval(tmr);G=null;say('Battle abandoned.')}
+nav(r);window.scrollTo(0,0);({home:home,play:play,board:board,system:sysV,'control-room':adminV})[r]()}
+addEventListener('hashchange',render);
+function best(){const m=db.scores.filter(s=>s.n===db.me.name);return m.length?Math.max(...m.map(s=>s.p)):0}
+function home(){const top=db.scores.slice(0,3);
+$('app').innerHTML=`<div class="card hero"><h1>QUIZ <i>BATTLE</i></h1><div class="vs"><span>${db.me.av}</span><b>VS</b><span>🤖</span></div>
+<p class="sub">Race the clock, outscore the Quiz System and climb the leaderboard.</p><button class="go" id="pl" style="font-size:1.1rem;padding:14px 30px">Start a battle</button></div>
+<div class="grid"><div class="card stat"><b>${db.questions.length}</b>Questions</div><div class="card stat"><b>${cats().length}</b>Categories</div><div class="card stat"><b>${db.plays}</b>Battles played</div><div class="card stat"><b>${best()}</b>Your best score</div></div>
+<div class="card"><h2>How it works</h2><div class="grid" style="margin:0"><div><b>1. Pick an arena.</b><br><span class="sub">Choose a category and your avatar.</span></div><div><b>2. Beat the clock.</b><br><span class="sub">Fast answers and streaks earn bonus points.</span></div><div><b>3. Use your lifeline.</b><br><span class="sub">One 50/50 per battle removes two wrong answers.</span></div></div></div>
+${top.length?`<div class="card"><h2>Current top players</h2><div class="pod">${top.map((s,i)=>`<div class="p${i+1}"><div style="border:0;background:none;padding:0;font-size:1.8rem">${['🥇','🥈','🥉'][i]}</div><b>${E(s.n)}</b><br>${s.p} pts</div>`).join('')}</div></div>`:''}`;
+$('pl').onclick=()=>go('play')}
+function play(){if(G&&!G.done)return question();if(G&&G.done)return result();
+if(!sel||!cats().includes(sel))sel=cats()[0];
+$('app').innerHTML=`<div class="card"><h2>Choose your fighter</h2>
+<label for="nm">Your name</label><input id="nm" maxlength="16" value="${E(db.me.name)}" placeholder="e.g. Aarav" autocomplete="off">
+<div class="av" role="group" aria-label="Avatar">${AV.map(a=>`<button data-a="${a}" class="${a===db.me.av?'sel':''}">${a}</button>`).join('')}</div>
+<label>Category</label><div class="cats">${cats().map(c=>`<button class="${c===sel?'sel':''}" data-c="${E(c)}"><span class="e">${ci(c)}</span>${E(c)}<br><small>${db.questions.filter(q=>q.cat===c).length} questions</small></button>`).join('')}</div>
+<p class="sub">${db.timer} seconds per question. Five questions per battle.</p><button class="go" id="st">Start battle</button></div>`;
+$('app').querySelectorAll('.av button').forEach(b=>b.onclick=()=>{db.me.name=$('nm').value;db.me.av=b.dataset.a;save();play()});
+$('app').querySelectorAll('.cats button').forEach(b=>b.onclick=()=>{db.me.name=$('nm').value;sel=b.dataset.c;play()});
+$('st').onclick=()=>{const n=$('nm').value.trim();if(!n){$('nm').focus();$('nm').placeholder='Enter a name to start';return}db.me.name=n;save();start()}}
+function start(){const pool=db.questions.filter(q=>q.cat===sel).sort(()=>Math.random()-.5).slice(0,5);
+if(!pool.length)return toast('No questions in this category');
+G={qs:pool,i:0,u:0,s:0,ok:0,st:0,max:0,ll:true,res:[],live:true,done:false,msg:'Battle begins. May the faster mind win.'};
+db.plays++;save();say(db.me.name+' entered the '+sel+' arena.');question()}
+function question(){const q=G.qs[G.i],me=db.me;G.ans=false;G.hid=[];G.t0=Date.now();G.left=db.timer;
+$('app').innerHTML=`<div class="bar"><div class="sc">${me.av} ${E(me.name)}<b id="su">${G.u}</b></div><div class="sc s">🤖 Quiz System<b id="ss">${G.s}</b></div></div>
+<div class="dots">${G.qs.map((_,i)=>`<i class="${G.res[i]||''} ${i===G.i?'c':''}"></i>`).join('')}</div>
+<div class="card"><div class="bar"><span>${ci(q.cat)} ${E(q.cat)} · ${G.i+1}/${G.qs.length}</span><b id="tl">${db.timer}s</b></div><div class="track"><div class="fill" id="fl" style="width:100%"></div></div>
+<p class="q">${E(q.q)}</p>${q.o.map((o,i)=>`<button class="opt" data-i="${i}">${E(o)}</button>`).join('')}
+<div class="tools"><button id="ll" ${G.ll?'':'disabled'}>✂️ 50/50</button><span class="sub" style="margin:0" id="stk">${G.st>1?'🔥 Streak x'+G.st:''}</span></div>
+<div class="say"><span class="bot">🤖</span><div id="say"><strong>Quiz System:</strong> ${E(G.msg)}</div></div><div id="nx"></div></div>`;
+$('app').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+$('ll').onclick=()=>{G.ll=false;$('ll').disabled=true;const w=[0,1,2,3].filter(k=>k!==q.a).sort(()=>Math.random()-.5).slice(0,2);G.hid=w;
+document.querySelectorAll('.opt').forEach((b,k)=>{if(w.includes(k))b.classList.add('gone')});say('Lifeline used on question '+(G.i+1)+'.')};
+clearInterval(tmr);tmr=setInterval(()=>{const r=Math.max(0,db.timer-(Date.now()-G.t0)/1000);
+if(Math.ceil(r)!==Math.ceil(G.left)&&r<=3&&r>0)beep(520,.06);G.left=r;
+$('tl').textContent=Math.ceil(r)+'s';const f=$('fl');f.style.width=(r/db.timer*100)+'%';f.className='fill'+(r<=5?' low':'');
+if(r<=0)answer(-1)},100)}
+function answer(i){if(G.ans)return;G.ans=true;clearInterval(tmr);const q=G.qs[G.i];
+const ok=i===q.a;let pts=0;
+if(ok){G.st++;G.max=Math.max(G.max,G.st);pts=100+Math.round(G.left/db.timer*100)+(G.st>1?(G.st-1)*20:0);G.u+=pts;G.ok++;beep(780,.15)}else{G.st=0;beep(200,.25)}
+G.res[G.i]=ok?'r':'w';
+const botOk=Math.random()<.6,bp=botOk?100+Math.round(Math.random()*90):0;G.s+=bp;
+document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===q.a)b.classList.add('ok');else if(k===i)b.classList.add('bad')});
+$('ll').disabled=true;
+let m=i===-1?'Time is up. The answer was '+q.o[q.a]+'.':ok?'Correct. +'+pts+' points'+(G.st>1?' with a x'+G.st+' streak.':'.'):'Wrong. The answer was '+q.o[q.a]+'.';
+m+=botOk?' I scored +'+bp+'.':' I missed this one too.';G.msg=m;say(m);
+$('su').textContent=G.u;$('ss').textContent=G.s;$('say').innerHTML='<strong>Quiz System:</strong> '+E(m);
+const last=G.i===G.qs.length-1;$('nx').innerHTML=`<button class="go" id="nb">${last?'See result':'Next question'}</button>`;
+$('nb').onclick=()=>{if(last)finish();else{G.i++;question()}};$('nb').focus()}
+function finish(){G.done=true;G.live=false;G.res2=G.u>G.s?'win':G.u<G.s?'lose':'draw';
+db.scores.push({n:db.me.name,av:db.me.av,c:sel,p:G.u,k:G.ok,t:G.qs.length,d:Date.now()});db.scores.sort((a,b)=>b.p-a.p);db.scores=db.scores.slice(0,100);save();
+beep(G.res2==='win'?988:330,.4);say('Final: '+db.me.name+' '+G.u+' vs System '+G.s+'. Score saved.');render()}
+function result(){const rank=db.scores.filter(s=>s.p>G.u).length+1,w=G.res2;
+$('app').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:3rem">${w==='win'?'🏆':w==='draw'?'🤝':'🤖'}</div><h2>${w==='win'?'You win!':w==='draw'?'It’s a draw':'Quiz System wins'}</h2>
+<div class="big">${G.u}</div><p class="sub">points · ${G.ok} of ${G.qs.length} correct · best streak ${G.max} · System scored ${G.s}</p>
+<p>Leaderboard rank: <b>#${rank}</b></p><div class="row"><button class="go" id="ag">Play again</button><button id="lb">View leaderboard</button></div></div>`;
+$('ag').onclick=()=>{G=null;render()};$('lb').onclick=()=>{G=null;go('board')}}
+function board(){const rows=db.scores.filter(s=>lbCat==='All'||s.c===lbCat).slice(0,10);
+$('app').innerHTML=`<div class="card"><h2>🏅 Leaderboard</h2><label for="lf">Category</label><select id="lf"><option>All</option>${cats().map(c=>`<option ${c===lbCat?'selected':''}>${E(c)}</option>`).join('')}</select>
+${rows.length?`<div class="scroll"><table><tr><th>Rank</th><th>Player</th><th>Category</th><th>Score</th><th>Correct</th></tr>${rows.map((s,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${s.av||''} ${E(s.n)}</td><td>${E(s.c)}</td><td><b>${s.p}</b></td><td>${s.k}/${s.t}</td></tr>`).join('')}</table></div>`:'<p class="sub">No scores yet. Play a battle to claim the first spot.</p>'}</div>`;
+$('lf').onchange=e=>{lbCat=e.target.value;board()}}
+function sysV(){$('app').innerHTML=`<div class="card"><h2>🤖 Quiz System log</h2><p class="sub">The system runs the timer, checks answers, scores points and saves results.</p>
+${log.map(l=>`<div class="say"><div><small>${l.t}</small><br><strong>System:</strong> ${E(l.m)}</div></div>`).join('')}</div>`}
+function adminV(){if(!admin){$('app').innerHTML=`<div class="card" style="max-width:420px;margin:30px auto"><h2>🔒 Control room</h2><p class="sub">Authorized admins only.</p><label for="pw">PIN</label><input id="pw" type="password" autocomplete="off"><button class="go" id="li">Sign in</button><p id="er" class="sub"></p></div>`;
+const t=()=>{if($('pw').value===PIN){admin=true;say('Admin signed in.');nav('control-room');adminV()}else $('er').textContent='Wrong PIN. Try again.'};$('li').onclick=t;$('pw').onkeydown=e=>{if(e.key==='Enter')t()};return}
+const pl=new Set(db.scores.map(s=>s.n)).size;
+$('app').innerHTML=`<div class="grid"><div class="card stat"><b>${db.questions.length}</b>Questions</div><div class="card stat"><b>${db.plays}</b>Battles</div><div class="card stat"><b>${pl}</b>Players</div><div class="card stat"><b>${db.scores.length}</b>Saved scores</div></div>
+<div class="card"><h2>Add a question</h2>
+<label for="ac">Category (pick or type new)</label><input id="ac" list="cl" placeholder="e.g. Sports"><datalist id="cl">${cats().map(c=>`<option value="${E(c)}">`).join('')}</datalist>
+<label for="aq">Question</label><textarea id="aq" rows="2"></textarea>
+<label>Options (select the correct one)</label>
+${[0,1,2,3].map(i=>`<div class="row" style="align-items:center"><input type="radio" name="ca" value="${i}" ${i===0?'checked':''} style="flex:0 0 24px;width:24px" aria-label="Correct option ${i+1}"><input id="o${i}" placeholder="Option ${i+1}"></div>`).join('')}
+<button class="go" id="ad">Add question</button><p id="am" class="sub"></p></div>
+<div class="card"><h2>Settings</h2><label for="tm">Seconds per question</label><input id="tm" type="number" min="5" max="60" value="${db.timer}">
+<div class="row"><button id="sv">Save timer</button><button class="danger" id="rl">Clear leaderboard</button><button class="danger" id="rq">Restore default questions</button><button id="lo">Sign out</button></div></div>
+<div class="card"><h2>Questions (${db.questions.length})</h2>${db.questions.map(q=>`<div class="qi"><span>${E(q.q)}<br><small>${ci(q.cat)} ${E(q.cat)}</small></span><button class="danger" data-d="${q.id}">Delete</button></div>`).join('')}</div>`;
+$('ad').onclick=()=>{const c=$('ac').value.trim(),q=$('aq').value.trim(),o=[0,1,2,3].map(i=>$('o'+i).value.trim());
+if(!c||!q||o.some(x=>!x)){$('am').textContent='Fill in the category, question and all four options.';return}
+db.questions.push({id:'u'+Date.now(),cat:c,q,o,a:+document.querySelector('[name=ca]:checked').value});save();say('Admin added a question to '+c+'.');adminV();toast('Question added')};
+$('sv').onclick=()=>{db.timer=Math.min(60,Math.max(5,+$('tm').value||15));save();say('Admin set the timer to '+db.timer+'s.');adminV();toast('Timer saved')};
+const conf=(id,fn)=>{$(id).onclick=function(){if(this.dataset.s){fn();save();adminV()}else{this.dataset.s=1;this.textContent='Tap again to confirm'}}};
+conf('rl',()=>{db.scores=[];say('Admin cleared the leaderboard.')});
+conf('rq',()=>{db.questions=seed;say('Admin restored default questions.')});
+$('lo').onclick=()=>{admin=false;nav('home');go('home')};
+$('app').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{db.questions=db.questions.filter(q=>q.id!==b.dataset.d);save();say('Admin removed a question.');adminV()})}
+applyTheme();render();
+</script>
+</body>
+</html>
